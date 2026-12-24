@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="590" viewBox="0 0 1000 590" role="img" aria-labelledby="title desc">
+<title id="title">修复后的迭代器如何找到下一个缓冲区</title>
+<desc id="desc">默认不合并连续输入。当前请求没有可读缓冲区时切换请求并再次检查，只有用尽全部请求才返回 false。</desc>
+<defs>
+  <marker id="arrow" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0 0L6 3L0 6Z" fill="#46637a"/></marker>
+  <pattern id="stripes" width="10" height="10" patternUnits="userSpaceOnUse"><rect width="10" height="10" fill="#fff3ef"/><path d="M0 10L10 0" stroke="#f6cdc3" stroke-width="2"/></pattern>
+</defs>
+<rect width="1000" height="590" rx="16" fill="#f7fafc"/>
+<g font-family="Noto Sans CJK SC, Microsoft YaHei, PingFang SC, sans-serif">
+<text x="34" y="45" text-anchor="start" font-size="27" font-weight="700" fill="#112e49">一次 GetNextContiguousInput 调用</text>
+<text x="964" y="43" text-anchor="end" font-size="19" font-weight="400" fill="#465f74">默认路径  ·  coalesce = false</text>
+<rect x="300" y="78" width="400" height="58" rx="10" fill="#ffffff" stroke="#bed1df" stroke-width="1.5"/>
+<text x="500" y="114" text-anchor="middle" font-size="21" font-weight="700" fill="#112e49">已有结束标记 reach_end_ ？</text>
+<rect x="300" y="195" width="400" height="79" rx="10" fill="#e3effd" stroke="#bed1df" stroke-width="1.5"/>
+<text x="500" y="227" text-anchor="middle" font-size="21" font-weight="700" fill="#1b5b95">当前请求还有可读缓冲区？</text>
+<text x="500" y="256" text-anchor="middle" font-size="18" font-weight="400" fill="#465f74">curr_buffer_idx_ &lt; curr_buffer_cnt_</text>
+<rect x="300" y="334" width="400" height="79" rx="10" fill="#ffffff" stroke="#bed1df" stroke-width="1.5"/>
+<text x="500" y="366" text-anchor="middle" font-size="21" font-weight="700" fill="#112e49">切换到下一个请求后越界？</text>
+<text x="500" y="395" text-anchor="middle" font-size="18" font-weight="400" fill="#465f74">++curr_request_idx_ ≥ request_count_</text>
+<rect x="300" y="477" width="400" height="79" rx="10" fill="#fff3d4" stroke="#bed1df" stroke-width="1.5"/>
+<text x="500" y="509" text-anchor="middle" font-size="21" font-weight="700" fill="#835100">获取同名输入与缓冲区数量</text>
+<text x="500" y="538" text-anchor="middle" font-size="18" font-weight="400" fill="#465f74">curr_buffer_idx_ = 0</text>
+<rect x="24" y="195" width="216" height="79" rx="10" fill="#d5f3e8" stroke="#bed1df" stroke-width="1.5"/>
+<text x="132" y="227" text-anchor="middle" font-size="21" font-weight="700" fill="#086c60">读取并返回 true</text>
+<text x="132" y="256" text-anchor="middle" font-size="18" font-weight="400" fill="#465f74">缓冲区索引加 1</text>
+<rect x="768" y="78" width="206" height="58" rx="10" fill="#fce5e1" stroke="#bed1df" stroke-width="1.5"/>
+<text x="871" y="114" text-anchor="middle" font-size="21" font-weight="700" fill="#b53025">返回 false</text>
+<rect x="768" y="334" width="206" height="79" rx="10" fill="#fce5e1" stroke="#bed1df" stroke-width="1.5"/>
+<text x="871" y="366" text-anchor="middle" font-size="21" font-weight="700" fill="#b53025">标记遍历完成</text>
+<text x="871" y="395" text-anchor="middle" font-size="18" font-weight="400" fill="#465f74">reach_end_ = true</text>
+<path d="M500 136V193" fill="none" stroke="#46637a" stroke-width="2" marker-end="url(#arrow)"/>
+<text x="522" y="172" text-anchor="middle" font-size="18" font-weight="400" fill="#465f74">否</text>
+<path d="M500 274V332" fill="none" stroke="#46637a" stroke-width="2" marker-end="url(#arrow)"/>
+<text x="522" y="310" text-anchor="middle" font-size="18" font-weight="400" fill="#465f74">否</text>
+<path d="M500 413V475" fill="none" stroke="#46637a" stroke-width="2" marker-end="url(#arrow)"/>
+<text x="522" y="449" text-anchor="middle" font-size="18" font-weight="400" fill="#465f74">否</text>
+<path d="M700 107H766" fill="none" stroke="#46637a" stroke-width="2" marker-end="url(#arrow)"/>
+<text x="733" y="96" text-anchor="middle" font-size="18" font-weight="400" fill="#465f74">是</text>
+<path d="M300 234H242" fill="none" stroke="#46637a" stroke-width="2" marker-end="url(#arrow)"/>
+<text x="270" y="222" text-anchor="middle" font-size="18" font-weight="400" fill="#465f74">是</text>
+<path d="M700 373H766" fill="none" stroke="#46637a" stroke-width="2" marker-end="url(#arrow)"/>
+<text x="733" y="361" text-anchor="middle" font-size="18" font-weight="400" fill="#465f74">是</text>
+<path d="M871 334V138" fill="none" stroke="#46637a" stroke-width="2" marker-end="url(#arrow)"/>
+<path d="M300 517H133V303H350V276" fill="none" stroke="#46637a" stroke-width="2" marker-end="url(#arrow)"/>
+<text x="207" y="430" text-anchor="middle" font-size="19" font-weight="400" fill="#465f74">继续检查</text>
+</g>
+</svg>

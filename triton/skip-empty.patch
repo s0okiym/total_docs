@@ -1,0 +1,54 @@
+--- a/src/backend_input_collector.cc
++++ b/src/backend_input_collector.cc
+@@ -62,7 +62,25 @@
+ BackendInputCollector::InputIterator::GetNextContiguousInput(
+     ContiguousBuffer* input)
+ {
+-  if (reach_end_ || (curr_buffer_idx_ >= curr_buffer_cnt_)) {
++  // Empty inputs have no buffers. Advance past them, including when
++  // the first request is empty or several empty requests are adjacent.
++  while (!reach_end_ && (curr_buffer_idx_ >= curr_buffer_cnt_)) {
++    if (++curr_request_idx_ >= request_count_) {
++      reach_end_ = true;
++      return false;
++    }
++    auto& response = (*responses_)[curr_request_idx_];
++    RESPOND_AND_SET_NULL_IF_ERROR(
++        &response,
++        TRITONBACKEND_RequestInput(
++            requests_[curr_request_idx_], input_name_, &curr_input_));
++    RESPOND_AND_SET_NULL_IF_ERROR(
++        &response, TRITONBACKEND_InputPropertiesForHostPolicy(
++                       curr_input_, host_policy_, nullptr, nullptr, nullptr,
++                       nullptr, nullptr, &curr_buffer_cnt_));
++    curr_buffer_idx_ = 0;
++  }
++  if (reach_end_) {
+     return false;
+   }
+ 
+@@ -76,24 +94,6 @@
+   input->start_request_idx_ = curr_request_idx_;
+   input->end_request_idx_ = curr_request_idx_;
+   if (!coalesce_request_input_) {
+-    if (curr_buffer_idx_ >= curr_buffer_cnt_) {
+-      ++curr_request_idx_;
+-      if (curr_request_idx_ < request_count_) {
+-        auto& response = (*responses_)[curr_request_idx_];
+-        RESPOND_AND_SET_NULL_IF_ERROR(
+-            &response,
+-            TRITONBACKEND_RequestInput(
+-                requests_[curr_request_idx_], input_name_, &curr_input_));
+-        RESPOND_AND_SET_NULL_IF_ERROR(
+-            &response, TRITONBACKEND_InputPropertiesForHostPolicy(
+-                           curr_input_, host_policy_, nullptr, nullptr, nullptr,
+-                           nullptr, nullptr, &curr_buffer_cnt_));
+-        // reset buffer idx
+-        curr_buffer_idx_ = 0;
+-      } else {
+-        reach_end_ = true;
+-      }
+-    }
+     return true;
+   }
+ 
